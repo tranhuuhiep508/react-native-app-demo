@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Market Lab",
+    "slug": "market-lab",
+    "scheme": "marketlab",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "plugins": [["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]],
+    "ios": {
+      "bundleIdentifier": "com.marketlab.demo",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true },
+        "NSLocalNetworkUsageDescription": "Market Lab connects to your local simulated market data server."
+      }
+    },
+    "android": { "package": "com.marketlab.demo" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

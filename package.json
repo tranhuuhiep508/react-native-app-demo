@@ -1,0 +1,44 @@
+{
+  "name": "market-lab",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "postinstall": "npm run chart:bundle",
+    "prestart": "npm run chart:bundle",
+    "start": "expo start --lan",
+    "preweb": "npm run chart:bundle",
+    "web": "expo start --web",
+    "prebuild:web": "npm run chart:bundle",
+    "build:web": "expo export --platform web",
+    "prebuild:native": "npm run chart:bundle",
+    "build:native": "expo export --platform android --platform ios --output-dir dist-native",
+    "chart:bundle": "node scripts/bundle-chart.mjs",
+    "server": "node --import tsx server/index.ts",
+    "bench": "node --import tsx scripts/benchmark.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "pretypecheck": "npm run chart:bundle",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "58.1.1",
+    "expo-build-properties": "~58.0.12",
+    "lightweight-charts": "5.3.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "~0.21.4",
+    "react-native-webview": "14.0.1",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/ws": "^8.18.1",
+    "esbuild": "^0.27.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3"
+  }
+}
