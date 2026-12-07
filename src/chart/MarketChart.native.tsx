@@ -8,7 +8,7 @@ import type { MarketChartProps } from './types';
 import { chartChange } from './updates';
 
 const source = { html: chartHtml };
-const chartStyle = { flex: 1, backgroundColor: '#ffffff' };
+const chartStyle = { flex: 1, backgroundColor: '#0F1623' };
 const navigation = (request: { url: string }) => request.url === 'about:blank';
 
 export function MarketChart({ frame, onApplied }: MarketChartProps) {

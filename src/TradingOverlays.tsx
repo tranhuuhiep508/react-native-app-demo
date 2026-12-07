@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Side } from '../shared/protocol';
+import { CloseIcon, SlidersIcon } from './Icons';
 import { base, colors } from './theme';
 
 export type MarketFilters = { depth: 5 | 10; side: 'all' | Side };
@@ -10,6 +11,7 @@ export type MarketFilters = { depth: 5 | 10; side: 'all' | Side };
 export const defaultMarketFilters: MarketFilters = { depth: 10, side: 'all' };
 
 const tradeLabels = { all: 'All trades', buy: 'Buys only', sell: 'Sells only' };
+const shortTradeLabels = { all: 'All', buy: 'Buys', sell: 'Sells' };
 
 export function TradingOverlay({ title, visible, sheet = false, onClose, children, actions }: {
   title: string;
@@ -45,10 +47,16 @@ export function TradingOverlay({ title, visible, sheet = false, onClose, childre
             sheet && { paddingBottom: Math.max(insets.bottom, 18) },
           ]}
         >
+          {sheet && <View style={styles.handle} />}
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title.toLowerCase()}`} onPress={onClose} style={styles.close}>
-              <Text style={styles.closeText}>×</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Close ${title.toLowerCase()}`}
+              onPress={onClose}
+              style={({ pressed }) => [styles.close, pressed && styles.dimmed]}
+            >
+              <CloseIcon size={14} color={colors.secondary} />
             </Pressable>
           </View>
           <ScrollView bounces={false} style={styles.body} contentContainerStyle={styles.bodyContent}>
@@ -64,7 +72,7 @@ export function TradingOverlay({ title, visible, sheet = false, onClose, childre
 export function OverlayButton({ label, onPress, tone = 'secondary', disabled = false }: {
   label: string;
   onPress: () => void;
-  tone?: 'primary' | 'secondary' | 'sell';
+  tone?: 'primary' | 'secondary' | 'buy' | 'sell';
   disabled?: boolean;
 }) {
   return (
@@ -74,11 +82,23 @@ export function OverlayButton({ label, onPress, tone = 'secondary', disabled = f
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.action, tone === 'primary' && styles.primary, tone === 'sell' && styles.sell,
+        styles.action,
+        tone === 'primary' && styles.primary,
+        tone === 'buy' && styles.buy,
+        tone === 'sell' && styles.sell,
         (disabled || pressed) && styles.dimmed,
       ]}
     >
-      <Text style={[styles.actionText, tone !== 'secondary' && styles.primaryText]}>{label}</Text>
+      <Text
+        style={[
+          styles.actionText,
+          tone === 'primary' && styles.primaryText,
+          tone === 'buy' && styles.buyText,
+          tone === 'sell' && styles.primaryText,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -90,7 +110,7 @@ function FilterChoice({ label, selected, onPress }: { label: string; selected: b
       accessibilityState={{ selected }}
       {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : {})}
       onPress={onPress}
-      style={[styles.choice, selected && styles.choiceSelected]}
+      style={({ pressed }) => [styles.choice, selected && styles.choiceSelected, pressed && styles.dimmed]}
     >
       <Text style={[styles.actionText, selected && styles.selectedText]}>{label}</Text>
     </Pressable>
@@ -129,14 +149,12 @@ export function MarketFilterControl({ filters, onChange, visible = true }: {
         onPress={showFilters}
         style={({ pressed }) => [styles.trigger, pressed && styles.dimmed]}
       >
-        <View accessible={false} style={styles.filterIcon}>
-          <View style={styles.filterLine} />
-          <View style={[styles.filterLine, styles.filterMiddle]} />
-          <View style={[styles.filterLine, styles.filterShort]} />
-        </View>
-        <View>
-          <Text style={styles.triggerLabel}>Market filters</Text>
-          <Text style={base.label}>{filters.depth} levels · {tradeLabels[filters.side]}</Text>
+        <SlidersIcon size={14} color={colors.blueBright} />
+        <Text style={styles.triggerLabel}>Filters</Text>
+        <View style={styles.triggerBadge}>
+          <Text style={[styles.triggerBadgeText, base.numbers]}>
+            {filters.depth}L · {shortTradeLabels[filters.side]}
+          </Text>
         </View>
       </Pressable>
       <TradingOverlay
@@ -176,45 +194,53 @@ export function MarketFilterControl({ filters, onChange, visible = true }: {
 const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 14 },
   sheetOverlay: { justifyContent: 'flex-end', paddingBottom: 0 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(16, 30, 51, 0.52)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(2, 6, 14, 0.74)' },
   surface: {
-    width: '100%', maxWidth: 440, maxHeight: '94%', padding: 18, backgroundColor: colors.paper,
-    borderRadius: 16, borderWidth: 1, borderColor: colors.border, gap: 14,
+    width: '100%', maxWidth: 440, maxHeight: '94%', padding: 18, backgroundColor: '#111927',
+    borderRadius: 16, borderWidth: 1, borderColor: colors.borderStrong, gap: 14,
+    boxShadow: '0 20px 48px rgba(0, 0, 0, 0.55)',
   },
   sheet: { maxWidth: 540, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  title: { flexShrink: 1, color: colors.ink, fontSize: 20, fontWeight: '800' },
-  close: {
-    width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: colors.canvas,
+  handle: {
+    width: 36, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong,
+    alignSelf: 'center', marginTop: -4,
   },
-  closeText: { color: colors.secondary, fontSize: 23, lineHeight: 27 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  title: { flexShrink: 1, color: colors.ink, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+  close: {
+    width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 10,
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
+  },
   body: { flexGrow: 0, flexShrink: 1 },
-  bodyContent: { gap: 17 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' },
+  bodyContent: { gap: 16 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end', paddingTop: 4 },
   action: {
-    minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', justifyContent: 'center',
-    borderRadius: 8, backgroundColor: colors.canvas,
+    minHeight: 42, paddingHorizontal: 15, paddingVertical: 8, alignItems: 'center', justifyContent: 'center',
+    borderRadius: 9, backgroundColor: '#1A2538', borderWidth: 1, borderColor: colors.border,
   },
   actionText: { color: colors.ink, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  primary: { backgroundColor: colors.blue },
-  sell: { backgroundColor: colors.red },
-  primaryText: { color: colors.paper },
-  dimmed: { opacity: 0.6 },
-  field: { gap: 6 },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  primary: { backgroundColor: colors.blue, borderColor: colors.blue },
+  buy: { backgroundColor: colors.greenSolid, borderColor: colors.greenSolid },
+  sell: { backgroundColor: colors.redSolid, borderColor: colors.redSolid },
+  primaryText: { color: '#FFFFFF' },
+  buyText: { color: colors.greenInk, fontWeight: '800' },
+  dimmed: { opacity: 0.65 },
+  field: { gap: 7 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
   choice: {
-    minHeight: 44, justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper,
+    minHeight: 40, justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 9,
+    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
-  choiceSelected: { borderColor: colors.blue, backgroundColor: colors.blueTint },
+  choiceSelected: { borderColor: colors.blueBorder, backgroundColor: colors.blueTint },
   selectedText: { color: colors.blueDark },
   trigger: {
-    minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 11, paddingVertical: 5,
-    borderRadius: 8, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper,
+    minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10,
+    borderRadius: 9, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
   triggerLabel: { color: colors.ink, fontWeight: '700', fontSize: 12 },
-  filterIcon: { alignItems: 'center', gap: 3 },
-  filterLine: { width: 14, height: 2, borderRadius: 1, backgroundColor: colors.blue },
-  filterMiddle: { width: 10 },
-  filterShort: { width: 6 },
+  triggerBadge: {
+    paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5,
+    backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border,
+  },
+  triggerBadgeText: { color: colors.secondary, fontSize: 10, fontWeight: '700' },
 });

@@ -5,7 +5,8 @@
     "scheme": "marketlab",
     "version": "1.0.0",
     "orientation": "default",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080C14",
     "plugins": [["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]],
     "ios": {
       "bundleIdentifier": "com.marketlab.demo",
